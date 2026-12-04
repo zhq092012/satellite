@@ -10,9 +10,9 @@ docker images
 
 docker rm -f a94c3e655b15
 
-docker build -t 192.168.100.13/kgms/satellite-webui:0.0.20 .
+docker build -t 192.168.100.13/kgms/satellite-webui:0.0.21 .
 
-docker push 192.168.100.13/kgms/satellite-webui:0.0.20
+docker push 192.168.100.13/kgms/satellite-webui:0.0.21
 
 # 打包
 
