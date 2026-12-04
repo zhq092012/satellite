@@ -19,11 +19,10 @@
           <thead>
             <tr>
               <th>国家</th>
-
               <th>名称</th>
               <th>体系</th>
               <th>系列</th>
-
+              <th>轨道</th>
               <th>威胁度</th>
             </tr>
           </thead>
@@ -33,7 +32,7 @@
               <td class="report-strike-plan__name">{{ row.name }}</td>
               <td>{{ row.system }}</td>
               <td>{{ row.series }}</td>
-
+              <td>{{ row.orbitType }}</td>
               <td class="report-strike-plan__num">{{ row.threatText }}</td>
             </tr>
           </tbody>
@@ -47,6 +46,7 @@
         <section v-for="(block, bidx) in compareBlocks" :key="`${block.title}-${bidx}`"
           class="report-strike-plan__compare-card">
           <h5 class="report-strike-plan__subsection-title">{{ block.title }}</h5>
+          <p v-if="block.summary" class="report-strike-plan__compare-summary">{{ block.summary }}</p>
           <div class="report-strike-plan__table-wrap">
             <table class="report-strike-plan__compare-table">
               <thead>
@@ -210,6 +210,14 @@ $report-meta-key-width: 80px;
   font-size: battleUi.$battle-ui-font-base;
   font-weight: 700;
   color: #7dd3fc;
+  text-align: left;
+}
+
+.report-strike-plan__compare-summary {
+  margin: 0 0 8px;
+  font-size: battleUi.$battle-ui-font-base;
+  line-height: 1.5;
+  color: #94a3b8;
   text-align: left;
 }
 

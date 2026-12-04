@@ -6,8 +6,11 @@ export interface FactorScore {
   name?: string
   /** 归一化分值，0~1 */
   value?: number
-  /** 说明/明细 */
-  detail?: string
+  /**
+   * 说明/明细。
+   * 威胁度接口多为字符串；打击度 `StrikeRow.factors` 在 OpenAPI 中为泛型 object，实际可能返回数字或嵌套对象。
+   */
+  detail?: string | number | boolean | Record<string, unknown> | unknown[]
 }
 
 /** 计算模块：已注册算法信息 */

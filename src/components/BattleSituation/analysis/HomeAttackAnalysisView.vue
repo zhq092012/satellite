@@ -5,7 +5,7 @@
       <div class="attack-table-panel">
         <div class="attack-table-caption">
           <span class="attack-table-title">打击度分析</span>
-          <span class="attack-table-formula">各蓝方卫星可打击程度及因子分解</span>
+          <span class="attack-table-formula">{{ formulaCaption }}</span>
           <p v-if="captionSubline" class="attack-table-caption-sub">{{ captionSubline }}</p>
         </div>
         <p v-if="errorMessage" class="analysis-error">{{ errorMessage }}</p>
@@ -17,27 +17,33 @@
             </colgroup>
             <thead>
               <tr class="attack-group-header">
-                <th colspan="3" scope="colgroup" class="attack-grp attack-grp--basic">基本信息</th>
-                <th colspan="2" scope="colgroup" class="attack-grp attack-grp--strike">打击度</th>
+                <th colspan="6" scope="colgroup" class="attack-grp attack-grp--basic">基本信息</th>
+                <th colspan="2" scope="colgroup" class="attack-grp attack-grp--strike">可打击度</th>
               </tr>
               <tr class="attack-col-header">
                 <th scope="col">所属国家</th>
                 <th scope="col">卫星名称</th>
+                <th scope="col">系列</th>
+                <th scope="col">轨道类型</th>
                 <th scope="col">卫星类型</th>
-                <th scope="col">打击度</th>
+                <th scope="col">载荷类型</th>
+                <th scope="col">可打击度</th>
                 <th scope="col">打击因子</th>
               </tr>
             </thead>
             <tbody>
               <tr v-if="!tableRows.length && !loading">
-                <td colspan="5" class="attack-empty-cell">暂无打击度数据</td>
+                <td colspan="8" class="attack-empty-cell">暂无打击度数据</td>
               </tr>
               <tr v-for="row in tableRows" :key="row.rowKey"
                 :class="computeAnalysisCountryRowClass(row.country, priorityCountries)">
                 <td>{{ row.country || '--' }}</td>
                 <td class="attack-cell--name">{{ row.satelliteName || '--' }}</td>
+                <td>{{ row.series || '--' }}</td>
+                <td>{{ row.orbitType || '--' }}</td>
                 <td>{{ row.satelliteType || '--' }}</td>
-                <td class="attack-cell--emphasis">{{ row.strikeText }}</td>
+                <td>{{ row.payloadType || '--' }}</td>
+                <td class="attack-cell--emphasis" :title="row.strikeFormula">{{ row.strikeText }}</td>
                 <td class="attack-cell--factors">
                   <span class="attack-cell-hint">{{ row.factorsHint || '--' }}</span>
                 </td>
@@ -70,7 +76,7 @@ import {
 
 defineOptions({ name: 'HomeAttackAnalysisView' })
 
-const columnWidths = ['10%', '28%', '14%', '10%', '38%'] as const
+const columnWidths = ['8%', '18%', '10%', '10%', '10%', '10%', '8%', '26%'] as const
 
 const store = useLayoutStore()
 const loading = ref(false)
@@ -92,8 +98,12 @@ interface StrikeTableRow {
   noradId?: string
   country?: string
   satelliteName?: string
+  series?: string
+  orbitType?: string
   satelliteType?: string
+  payloadType?: string
   strikeText: string
+  strikeFormula?: string
   factorsHint: string
 }
 
@@ -102,8 +112,12 @@ const mapStrikeRow = (row: ComputeStrikeRow): StrikeTableRow => ({
   noradId: row.noradId,
   country: row.country,
   satelliteName: row.satelliteName,
+  series: row.series,
+  orbitType: row.orbitType,
   satelliteType: row.satelliteType,
+  payloadType: row.payloadType,
   strikeText: formatComputeScore(row.strike),
+  strikeFormula: row.strikeFormula?.trim() || undefined,
   factorsHint: formatFactorScoreHints(row.factors),
 })
 
@@ -152,14 +166,29 @@ const algorithmLine = computed(() =>
 )
 
 /**
- * 计算：表头副标题（任务/时间 + 有效算法说明，合并为一行）。
- * 返回：拼接文本或空字符串。
- * 作用：避免表头区域多行堆叠占位过高。
+ * 计算：页头算式说明（接口 `formula` 优先）。
+ * 返回 string。
+ * 作用：表头主公式行。
+ */
+const formulaCaption = computed(
+  () =>
+    strikeResp.value?.formula?.trim() ||
+    '可打击度 = 国别因子 × 卫星（载荷）类型因子（接口未返回算式时使用默认说明）',
+)
+
+/**
+ * 计算：表头副标题（任务/时间 + 条数 + 算法）。
+ * 返回拼接文本或空字符串。
+ * 作用：表头第二行辅助信息。
  */
 const captionSubline = computed(() => {
   const parts: string[] = []
   const meta = metaLine.value.trim()
   if (meta) parts.push(meta)
+  const data = strikeResp.value
+  if (data?.total != null && Number.isFinite(data.total)) {
+    parts.push(`共 ${data.total} 颗`)
+  }
   const algo = algorithmLine.value.trim()
   if (algo && algo !== '--') parts.push(algo)
   return parts.join(' · ')

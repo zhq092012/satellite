@@ -1,11 +1,14 @@
 <template>
-  <header v-if="headlineItems.length" class="report-headline">
-    <dl class="report-headline__list">
+  <header v-if="headlineItems.length || warningTexts.length" class="report-headline">
+    <dl v-if="headlineItems.length" class="report-headline__list">
       <div v-for="item in headlineItems" :key="item.label" class="report-kv-row">
         <dt>{{ item.label }}</dt>
         <dd>{{ item.value }}</dd>
       </div>
     </dl>
+    <ul v-if="warningTexts.length" class="report-headline__warnings">
+      <li v-for="(text, idx) in warningTexts" :key="idx">{{ text }}</li>
+    </ul>
   </header>
 </template>
 
@@ -38,6 +41,17 @@ const headlineItems = computed((): HeadlineItem[] => {
   if (generatedAt) items.push({ label: '生成时间', value: generatedAt })
   return items
 })
+
+/**
+ * 计算：报告级告警文案。
+ * 返回 string[]。
+ * 作用：接口 warnings 展示。
+ */
+const warningTexts = computed(() =>
+  (props.report?.warnings ?? [])
+    .map((w) => w.text?.trim())
+    .filter((t): t is string => Boolean(t)),
+)
 </script>
 
 <style scoped lang="scss">
@@ -59,6 +73,15 @@ $report-kv-key-width: 110px;
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+.report-headline__warnings {
+  margin: 10px 0 0;
+  padding-left: 1.2em;
+  font-size: battleUi.$battle-ui-font-base;
+  line-height: 1.45;
+  color: #fde68a;
+  text-align: left;
 }
 
 .report-kv-row {

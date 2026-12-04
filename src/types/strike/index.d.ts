@@ -1,6 +1,6 @@
 import type { AlgorithmSelection, FactorScore } from '@/types/threat'
 
-/** 计算模块：打击度分析表格行（OpenAPI `StrikeRow`） */
+/** 计算模块：可打击度分析表格行（OpenAPI `StrikeRow`） */
 export interface StrikeRow {
   /** NORAD 编号 */
   noradId?: string
@@ -8,24 +8,32 @@ export interface StrikeRow {
   satelliteName?: string
   /** 所属国家 */
   country?: string
-  /** 卫星类型（体系/系列） */
+  /** 卫星系列 */
+  series?: string
+  /** 卫星轨道类型 */
+  orbitType?: string
+  /** 卫星类型（体系） */
   satelliteType?: string
-  /** 打击度 */
+  /** 载荷类型 */
+  payloadType?: string
+  /** 可打击度 */
   strike?: number
+  /** 可打击度代入公式 */
+  strikeFormula?: string
   /** 建议用弹编码 */
   weaponCode?: string
   /** 建议用弹类型 */
   weaponType?: string
   /** 可打击窗口（北京时间） */
   windows?: string[]
-  /** 打击度因子明细 */
+  /** 可打击度因子明细 */
   factors?: FactorScore[]
 }
 
-/** 打击度分析行别名（页面与工具函数沿用命名） */
+/** 打击度分析行别名 */
 export type ComputeStrikeRow = StrikeRow
 
-/** 计算模块：打击度分析响应 */
+/** 计算模块：可打击度分析响应（OpenAPI `StrikeResp`） */
 export interface StrikeResp {
   /** 任务 id */
   taskId?: string
@@ -35,14 +43,28 @@ export interface StrikeResp {
   generatedAt?: string
   /** 本次使用的算法 */
   algorithms?: AlgorithmSelection
-  /** 各卫星打击度 */
+  /** 可打击度算式说明 */
+  formula?: string
+  /** 国别因子配置 */
+  countryFactors?: Record<string, number>
+  /** 各卫星可打击度 */
   rows?: StrikeRow[]
+  /** 落库行总数（分页前） */
+  total?: number
+  /** 当前页码 */
+  page?: number
+  /** 每页条数 */
+  size?: number
 }
 
-/** 打击度分析可选查询参数 */
+/** 打击度分析查询参数 */
 export interface StrikeAnalysisQuery {
-  /** 打击度算法编码 */
+  /** 打击度算法编码（若接口支持） */
   strike?: string
+  /** 页码，从 1 开始 */
+  page?: number
+  /** 每页条数 */
+  size?: number
 }
 
 /** 卫星档案 `/api/battle/updateStrike/v2` 单条目武器窗口 */

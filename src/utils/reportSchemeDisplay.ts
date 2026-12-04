@@ -42,6 +42,20 @@ export const parseReportStageCodeFromSchemeCode = (gridCode?: string): string | 
 }
 
 /**
+ * 从方案编码解析规模档位（`P1-T2` → `T2`）。
+ *
+ * @param gridCode 方案编码
+ */
+export const parseTierLabelFromSchemeCode = (gridCode?: string): string | undefined => {
+  const code = gridCode?.trim()
+  if (!code) return undefined
+  const dash = code.lastIndexOf('-')
+  if (dash < 0 || dash >= code.length - 1) return undefined
+  const tier = code.slice(dash + 1).trim()
+  return tier || undefined
+}
+
+/**
  * 由打击方案列表构建跨方案对比行。
  *
  * @param plans `ReportGenerateResp.strikePlans`
@@ -62,7 +76,8 @@ export const buildReportStrikePlansCompareRows = (plans: StrikePlan[]): ReportSc
         attainmentText: formatReportNumber(attainment, 3) ?? '—',
       }
       if (stageText) row.stageText = stageText
-      if (plan.tierIndex != null) row.tierText = `规模${plan.tierIndex}`
+      const tier = parseTierLabelFromSchemeCode(code)
+      if (tier) row.tierText = tier
       if (plan.targetSize != null) row.targetSize = plan.targetSize
       return row
     })

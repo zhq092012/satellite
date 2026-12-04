@@ -23,6 +23,36 @@ export const formatComputeRatioPercent = (value: number | null | undefined, frac
 }
 
 /**
+ * 将因子 `detail` 格式化为单元格说明文本（兼容字符串与打击度接口返回的结构化明细）。
+ *
+ * @param detail 因子说明字段
+ */
+const formatFactorScoreDetail = (detail: FactorScore['detail']): string => {
+  if (detail == null) return ''
+  if (typeof detail === 'string') return detail.trim()
+  if (typeof detail === 'number') {
+    return Number.isFinite(detail) ? detail.toString() : ''
+  }
+  if (typeof detail === 'boolean') return detail ? '是' : '否'
+  if (Array.isArray(detail)) {
+    return detail
+      .map((entry) => formatFactorScoreDetail(entry as FactorScore['detail']))
+      .filter(Boolean)
+      .join('；')
+  }
+  if (typeof detail === 'object') {
+    return Object.entries(detail)
+      .map(([key, value]) => {
+        const valueText = formatFactorScoreDetail(value as FactorScore['detail'])
+        return valueText ? `${key}：${valueText}` : ''
+      })
+      .filter(Boolean)
+      .join('；')
+  }
+  return String(detail)
+}
+
+/**
  * 因子明细合并为单元格辅助说明（换行展示）。
  *
  * @param factors 因子列表
@@ -33,7 +63,7 @@ export const formatFactorScoreHints = (factors: FactorScore[] | null | undefined
     .map((item) => {
       const name = item.name?.trim() || item.code?.trim() || '因子'
       const valueText = formatComputeScore(item.value, 3)
-      const detail = item.detail?.trim()
+      const detail = formatFactorScoreDetail(item.detail)
       return detail ? `${name} ${valueText}（${detail}）` : `${name} ${valueText}`
     })
     .join('\n')
